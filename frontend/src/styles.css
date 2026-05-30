@@ -49,7 +49,7 @@ button:disabled {
 }
 
 .appShell.menuMode .trainerPane,
-.appShell.menuMode .cameraCanvas,
+.appShell.menuMode .gamePane > .cameraCanvas,
 .appShell.menuMode .actions,
 .appShell.menuMode .moduleBadge,
 .appShell.menuMode .lastCommand {
@@ -395,24 +395,24 @@ button:disabled {
 
 .mainMenu h1 {
   position: absolute;
-  top: clamp(10px, 5.8vh, 78px);
+  top: clamp(58px, 8.6vh, 104px);
   left: clamp(58px, 6.2vw, 118px);
-  width: min(900px, calc(100vw - 116px));
+  width: min(660px, 48vw);
   margin: 7;
   color: #f3f3f6;
-  font-size: clamp(62px, 6.8vw, 116px);
+  font-size: clamp(56px, 5.4vw, 92px);
   line-height: 1.08;
   letter-spacing: 0;
 }
 
 .mainMenu p {
   position: absolute;
-  top: clamp(300px, 35vh, 380px);
+  top: clamp(252px, 34vh, 330px);
   left: clamp(58px, 6.2vw, 118px);
-  width: min(860px, calc(100vw - 116px));
+  width: min(650px, 48vw);
   margin: 0;
   color: rgba(244, 247, 251, 0.68);
-  font-size: clamp(18px, 1.45vw, 25px);
+  font-size: clamp(16px, 1.18vw, 21px);
   font-weight: 700;
   line-height: 1.32;
 }
@@ -437,6 +437,104 @@ button:disabled {
   height: 9px;
   border-radius: 50%;
   border: 1px solid rgba(244, 247, 251, 0.65);
+}
+
+.menuLogo {
+  position: absolute;
+  top: clamp(18px, 2.2vh, 30px);
+  right: clamp(24px, 3vw, 48px);
+  z-index: 6;
+  display: grid;
+  width: clamp(92px, 8vw, 128px);
+  min-height: clamp(82px, 7.4vw, 112px);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.menuLogo img {
+  display: block;
+  width: min(100%, 106px);
+  max-height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(17, 217, 242, 0.34));
+}
+
+.menuLogo span {
+  display: block;
+  width: clamp(42px, 4.4vw, 64px);
+  aspect-ratio: 1;
+  border: 2px solid #11d9f2;
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px rgba(17, 217, 242, 0.88),
+    inset 0 0 16px rgba(255, 45, 121, 0.26);
+}
+
+.menuLogo span::before {
+  content: "";
+  display: block;
+  width: 38%;
+  height: 58%;
+  margin: 18% auto 0;
+  border: 2px solid #ff2d79;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 999px;
+  transform: rotate(32deg);
+  box-shadow: 0 0 10px rgba(255, 45, 121, 0.72);
+}
+
+.menuLogo strong {
+  color: #67e8f9;
+  font-size: clamp(14px, 1.2vw, 19px);
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(17, 217, 242, 0.72);
+}
+
+.menuLogo small {
+  color: rgba(244, 247, 251, 0.48);
+  font-family: "Courier New", monospace;
+  font-size: clamp(6px, 0.48vw, 8px);
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.menuPosePreview {
+  position: absolute;
+  top: clamp(150px, 19vh, 210px);
+  right: clamp(28px, 5vw, 92px);
+  z-index: 5;
+  width: clamp(330px, 35vw, 520px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(17, 217, 242, 0.16);
+  background: #050819;
+  box-shadow:
+    0 0 40px rgba(17, 217, 242, 0.08),
+    inset 0 0 0 1px rgba(244, 247, 251, 0.04);
+  pointer-events: none;
+}
+
+.menuPosePreview > span {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  z-index: 2;
+  color: rgba(17, 217, 242, 0.78);
+  font-family: "Courier New", monospace;
+  font-size: clamp(8px, 0.68vw, 11px);
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.menuPosePreview .cameraCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 

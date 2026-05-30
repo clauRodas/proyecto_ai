@@ -12,6 +12,9 @@ const CAPTURE_W = 640;
 const CAPTURE_H = 480;
 const PREP_SECONDS = 5;
 const AEROBICS_AUDIO_SRC = "/assets/audio/aerobics/aerobics.mp3";
+const BOXING_AUDIO_SRC = "/assets/audio/boxing/boxing.mp3";
+const CELEBRATION_AUDIO_SRC = "/assets/audio/celebration/celebration.mp3";
+const YOGA_AUDIO_SRC = "/assets/audio/yoga/yoga.mp3";
 const AEROBICS_WAVE_BARS = 64;
 const AEROBICS_WAVE_PATTERN = [0.34, 0.62, 0.86, 1, 0.82, 0.42, 0.28, 0.7, 0.92, 0.76, 0.36, 0.52];
 
@@ -28,6 +31,10 @@ export default function App() {
   const { videoRef, streamReady, error } = useCamera();
   const trainerVideoRef = useRef<HTMLVideoElement | null>(null);
   const aerobicsAudioRef = useRef<HTMLAudioElement | null>(null);
+  const boxingAudioRef = useRef<HTMLAudioElement | null>(null);
+  const celebrationAudioRef = useRef<HTMLAudioElement | null>(null);
+  const yogaAudioRef = useRef<HTMLAudioElement | null>(null);
+  const lastCelebrationKeyRef = useRef<string | null>(null);
   const { connected, gameState, sendFrame, sendCommand, selectGame } = useGameSocket();
   const [lastCommand, setLastCommand] = useState<ClientCommand | null>(null);
   const [prep, setPrep] = useState<{ key: string; remaining: number; active: boolean } | null>(null);
@@ -125,6 +132,72 @@ export default function App() {
       audio.pause();
     }
   }, [gameState?.video, isAerobics, isPausedOverlay, isPlaying]);
+
+  useEffect(() => {
+    const audio = boxingAudioRef.current;
+    if (!audio) {
+      return;
+    }
+
+    if (!isBoxing) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+
+    if (isBoxingSummary) {
+      audio.pause();
+      return;
+    }
+
+    void audio.play().catch(() => undefined);
+  }, [isBoxing, isBoxingSummary]);
+
+  useEffect(() => {
+    const audio = yogaAudioRef.current;
+    if (!audio) {
+      return;
+    }
+
+    if (!isYoga) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+
+    if (isYogaSummary) {
+      audio.pause();
+      return;
+    }
+
+    void audio.play().catch(() => undefined);
+  }, [isYoga, isYogaSummary]);
+
+  useEffect(() => {
+    const summaryKey = isBoxingSummary
+      ? "boxing"
+      : isYogaSummary
+        ? "yoga"
+        : isAerobicsSummary
+          ? "aerobics"
+          : null;
+    const audio = celebrationAudioRef.current;
+    if (!audio) {
+      return;
+    }
+    if (!summaryKey) {
+      lastCelebrationKeyRef.current = null;
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+    if (lastCelebrationKeyRef.current === summaryKey) {
+      return;
+    }
+    lastCelebrationKeyRef.current = summaryKey;
+    audio.currentTime = 0;
+    void audio.play().catch(() => undefined);
+  }, [isAerobicsSummary, isBoxingSummary, isYogaSummary]);
 
   useEffect(() => {
     const audio = aerobicsAudioRef.current;
@@ -247,6 +320,9 @@ export default function App() {
   return (
     <main className={`appShell ${isPlaying ? "playMode" : "menuMode"} ${isBoxing ? "boxingMode" : ""} ${isYoga ? "yogaMode" : ""} ${isAerobics ? "aerobicsMode" : ""}`}>
       <audio ref={aerobicsAudioRef} src={AEROBICS_AUDIO_SRC} preload="auto" />
+      <audio ref={boxingAudioRef} src={BOXING_AUDIO_SRC} preload="auto" loop />
+      <audio ref={celebrationAudioRef} src={CELEBRATION_AUDIO_SRC} preload="auto" />
+      <audio ref={yogaAudioRef} src={YOGA_AUDIO_SRC} preload="auto" loop />
       <section className="trainerPane">
         <TrainerVideo
           ref={trainerVideoRef}
@@ -261,7 +337,13 @@ export default function App() {
         <CameraCanvas source={videoRef} gameState={gameState} />
 
         {gameState?.state === "menu" && (
-          <MainMenu menu={gameState?.menu ?? null} onSelectAction={(action) => selectGame(action)} />
+          <>
+            <MainMenu menu={gameState?.menu ?? null} onSelectAction={(action) => selectGame(action)} />
+            <div className="menuPosePreview">
+              <span>WEBCAM LIVE · POSE TRACKING</span>
+              <CameraCanvas source={videoRef} gameState={gameState} />
+            </div>
+          </>
         )}
 
         <div className="topBar">

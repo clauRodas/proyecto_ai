@@ -33,6 +33,7 @@ export function CameraCanvas({ source, gameState }: Props) {
         const isBoxing = gameState?.state === "boxing";
         const isYoga = gameState?.state === "pose_challenge";
         const isAerobics = gameState?.state === "aerobics";
+        const isMenu = gameState?.state === "menu";
         const yogaOk = Boolean(
           isYoga
           && gameState?.activity?.total
@@ -46,7 +47,9 @@ export function CameraCanvas({ source, gameState }: Props) {
         }
         const viewport = getContainViewport(width, height);
         ctx.clearRect(0, 0, width, height);
-        if (isBoxing) {
+        if (isMenu) {
+          drawMenuPreviewStage(ctx, width, height);
+        } else if (isBoxing) {
           drawBoxingStage(ctx, width, height);
         } else if (isYoga) {
           drawYogaStage(ctx, width, height);
@@ -62,7 +65,7 @@ export function CameraCanvas({ source, gameState }: Props) {
           ctx.fillStyle = "#050819";
           ctx.fillRect(0, 0, width, height);
         }
-        drawSkeleton(ctx, gameState, viewport, isBoxing, isYoga, yogaOk, isAerobics);
+        drawSkeleton(ctx, gameState, viewport, isBoxing, isYoga, yogaOk, isAerobics, isMenu);
         gameState?.targets.forEach((target) => drawTarget(ctx, target, viewport));
         if (!isYoga && !isAerobics) {
           drawActivityPanel(ctx, gameState, width, height);
@@ -348,6 +351,32 @@ function drawAerobicsStage(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.fillText("NEON CARDIO", width / 2, height * 0.42);
 }
 
+function drawMenuPreviewStage(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, "#101522");
+  bg.addColorStop(0.58, "#080d16");
+  bg.addColorStop(1, "#03070d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.save();
+  ctx.globalAlpha = 0.24;
+  ctx.strokeStyle = "rgba(17,217,242,.14)";
+  ctx.lineWidth = 1;
+  for (let x = -height; x < width; x += 14) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + height, height);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(244,247,251,.18)";
+  ctx.font = "700 11px Courier New";
+  ctx.textAlign = "center";
+  ctx.fillText("YOUR CAMERA FEED", width / 2, height * 0.52);
+}
+
 function drawSkeleton(
   ctx: CanvasRenderingContext2D,
   gameState: GameState | null,
@@ -356,17 +385,20 @@ function drawSkeleton(
   isYoga = false,
   yogaOk = false,
   isAerobics = false,
+  isMenu = false,
 ) {
   if (!gameState || gameState.landmarks.length === 0) {
     return;
   }
-  const neon = isBoxing || isYoga || isAerobics;
+  const neon = isBoxing || isYoga || isAerobics || isMenu;
   const skeletonColor = isBoxing
     ? "rgba(156,255,19,.86)"
     : isYoga
       ? yogaOk ? "rgba(17,217,242,.9)" : "rgba(255,45,121,.86)"
       : isAerobics
         ? "rgba(246,255,0,.92)"
+        : isMenu
+          ? "rgba(17,217,242,.9)"
         : "rgba(255,255,255,.85)";
   const glowColor = isBoxing
     ? "rgba(156,255,19,.72)"
@@ -374,6 +406,8 @@ function drawSkeleton(
       ? yogaOk ? "rgba(17,217,242,.78)" : "rgba(255,45,121,.72)"
       : isAerobics
         ? "rgba(246,255,0,.72)"
+        : isMenu
+          ? "rgba(17,217,242,.7)"
         : "transparent";
   ctx.lineWidth = neon ? 2.5 : 3;
   ctx.strokeStyle = skeletonColor;
@@ -393,7 +427,7 @@ function drawSkeleton(
     ctx.stroke();
   });
   ctx.shadowBlur = neon ? 18 : 0;
-  ctx.fillStyle = isBoxing ? "#9cff13" : isYoga ? yogaOk ? "#11d9f2" : "#ff2d79" : isAerobics ? "#f6ff00" : "#46f0d1";
+  ctx.fillStyle = isBoxing ? "#9cff13" : isYoga ? yogaOk ? "#11d9f2" : "#ff2d79" : isAerobics ? "#f6ff00" : isMenu ? "#11d9f2" : "#46f0d1";
   gameState.landmarks.forEach((lm) => {
     if (lm.visibility < 0.3) {
       return;

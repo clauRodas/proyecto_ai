@@ -261,5 +261,12 @@ Si aparece una gran cantidad de cambios dentro de `venv/` o `node_modules/`, no 
 - Se separo el HUD de Aerobico en barra superior tipo reproductor de musica y barra inferior de progreso de reps; al terminar el video ahora se muestra una pantalla final amarilla con porcentaje, pasos logrados y desglose por modulo.
 - Se sincronizo la barra superior de musica de Aerobico con el audio real: el waveform se ilumina segun `currentTime / duration` de `aerobics.mp3` y muestra tiempo actual/duracion.
 - Se aumento el alto del HUD de Aerobico y se separaron verticalmente contador, energia, waveform y barra de reps para evitar superposiciones.
+- Se reajusto el menu principal: se agrego una mini pantalla de pose/camara para demostrar tracking activo, se reservo un bloque de logo arriba a la derecha y se redujo el ancho del texto para evitar cruces con la preview.
+- Se creo `assets/images/logo/` para el logo del proyecto. El menu busca `/assets/images/logo/neofit-logo.png`; si no existe, muestra un placeholder. La mini pantalla del menu ahora usa fondo negro/neon y skeleton, no la camara clara directa.
+- Se limpio el logo del menu quitando recuadro/fondo y se bajo la mini pantalla de tracking para evitar solapamientos.
+- Se genero `assets/images/logo/neofit-logo-transparent.png` removiendo el fondo negro del logo y el menu ahora usa esa version transparente.
+- Se creo `assets/audio/yoga/` para la musica de Yoga. El frontend reproduce `/assets/audio/yoga/yoga.mp3` durante todo el nivel de Yoga y no reinicia la musica al cambiar de modulo/postura.
+- Se creo `assets/audio/boxing/` para la musica de Box. El frontend reproduce `/assets/audio/boxing/boxing.mp3` durante todo el nivel de Box y no reinicia la musica al cambiar de modulo/combo.
+- Se creo `assets/audio/celebration/` para aplausos/ovacion. El frontend reproduce `/assets/audio/celebration/celebration.mp3` una vez cuando aparece la pantalla final de resultados de Box, Yoga o Aerobico.
 - Se mantiene el modo escritorio con `python main.py`.
 - Se agrego esta guia y la regla de mantenerla actualizada con cada cambio.

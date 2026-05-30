@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 type MenuButton = {
   label: string;
   action: string;
@@ -19,9 +21,26 @@ type Props = {
 
 export function MainMenu({ menu, onSelectAction }: Props) {
   const buttons = menu?.buttons ?? fallbackButtons;
+  const [logoReady, setLogoReady] = useState(true);
 
   return (
     <div className="mainMenu">
+      <div className="menuLogo" aria-label="NeoFit">
+        {logoReady && (
+          <img
+            src="/assets/images/logo/neofit-logo-transparent.png"
+            alt=""
+            onError={() => setLogoReady(false)}
+          />
+        )}
+        {!logoReady && (
+          <>
+            <span />
+            <strong>NeoFit</strong>
+            <small>MOVEMENT AI</small>
+          </>
+        )}
+      </div>
       <div className="menuKicker">MEDIAPIPE + POSE TRACKING ACTIVE</div>
       <h1>Tu cuerpo es<br />el mando.</h1>
       <p>Tres disciplinas, una camara. Elige tu entrenamiento y deja que la IA puntue cada movimiento en tiempo real.</p>
