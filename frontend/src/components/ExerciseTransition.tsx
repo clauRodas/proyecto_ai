@@ -12,10 +12,12 @@ type Props = {
 export function ExerciseTransition({ state, activity, module, video, remaining }: Props) {
   const content = getTransitionContent(state, module.index, activity);
   const progress = Math.max(0, Math.min(1, remaining / 5));
+  const isBoxing = state === "boxing";
+  const isYoga = state === "pose_challenge";
   const isAerobics = state === "aerobics";
 
   return (
-    <div className={`exerciseTransition ${isAerobics ? "aerobicsStart" : ""}`}>
+    <div className={`exerciseTransition ${isBoxing ? "boxingStart" : ""} ${isYoga ? "yogaStart" : ""} ${isAerobics ? "aerobicsStart" : ""}`}>
       <div className="transitionSkeleton" aria-hidden="true">
         <span />
         <i />

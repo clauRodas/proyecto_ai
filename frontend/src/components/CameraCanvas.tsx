@@ -111,7 +111,7 @@ function drawActivityPanel(ctx: CanvasRenderingContext2D, gameState: GameState |
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = activity.kind === "yoga" ? "#11d9f2" : "#9cff13";
+  ctx.fillStyle = activity.kind === "yoga" ? "#ff2d79" : "#9cff13";
   ctx.font = "700 20px Arial";
   ctx.fillText(activity.kind === "yoga" ? "YOGA" : "AEROBICOS", 26, 42);
 
@@ -150,8 +150,8 @@ function drawYogaActivity(ctx: CanvasRenderingContext2D, activity: NonNullable<G
     y += 18;
   });
 
-  drawProgress(ctx, 26, 420, 196, 14, activity.progress, "#11d9f2");
-  ctx.fillStyle = "#11d9f2";
+  drawProgress(ctx, 26, 420, 196, 14, activity.progress, "#ff2d79");
+  ctx.fillStyle = "#ff2d79";
   ctx.font = "700 13px Arial";
   ctx.fillText(`MANTEN ${(activity.progress * 10).toFixed(1)}/10s`, 26, 408);
 }
@@ -288,7 +288,7 @@ function drawYogaStage(ctx: CanvasRenderingContext2D, width: number, height: num
 
   ctx.save();
   ctx.globalAlpha = 0.22;
-  ctx.strokeStyle = "rgba(17,217,242,.13)";
+  ctx.strokeStyle = "rgba(255,45,121,.13)";
   ctx.lineWidth = 1;
   for (let x = -height; x < width; x += 16) {
     ctx.beginPath();
@@ -299,7 +299,7 @@ function drawYogaStage(ctx: CanvasRenderingContext2D, width: number, height: num
   ctx.restore();
 
   ctx.save();
-  ctx.fillStyle = "rgba(17,217,242,.78)";
+  ctx.fillStyle = "rgba(255,45,121,.78)";
   [0.16, 0.28, 0.42, 0.55, 0.68, 0.82].forEach((x, index) => {
     const y = ((index * 0.19 + 0.14) % 0.74) + 0.08;
     ctx.beginPath();

@@ -258,6 +258,7 @@ Si aparece una gran cantidad de cambios dentro de `venv/` o `node_modules/`, no 
 - Se corrigio el flujo final de Box en frontend: el resultado del ultimo modulo ahora se muestra antes del resumen final, en vez de saltar directo a la pantalla de porcentaje general.
 - Se agrego un layout visual propio para Aerobico en frontend: video a la izquierda, panel de camara/skeleton a la derecha y HUD inferior tipo cardio, todo en amarillo fosforescente; tambien se cambio la transicion inicial de Aerobico de verde a amarillo.
 - Se creo `assets/audio/aerobics/` para la musica de Aerobico. El frontend reproduce solo en Aerobico `/assets/audio/aerobics/aerobics.mp3`, sincronizando play/pausa con el video de entrenamiento.
+- Se agrego audio corto para el contador inicial de Aerobico: `/assets/audio/aerobics/aerobics-countdown.mp3` suena durante la transicion de 5 segundos y luego inicia la musica principal sincronizada con el video.
 - Se separo el HUD de Aerobico en barra superior tipo reproductor de musica y barra inferior de progreso de reps; al terminar el video ahora se muestra una pantalla final amarilla con porcentaje, pasos logrados y desglose por modulo.
 - Se sincronizo la barra superior de musica de Aerobico con el audio real: el waveform se ilumina segun `currentTime / duration` de `aerobics.mp3` y muestra tiempo actual/duracion.
 - Se aumento el alto del HUD de Aerobico y se separaron verticalmente contador, energia, waveform y barra de reps para evitar superposiciones.
@@ -268,5 +269,10 @@ Si aparece una gran cantidad de cambios dentro de `venv/` o `node_modules/`, no 
 - Se creo `assets/audio/yoga/` para la musica de Yoga. El frontend reproduce `/assets/audio/yoga/yoga.mp3` durante todo el nivel de Yoga y no reinicia la musica al cambiar de modulo/postura.
 - Se creo `assets/audio/boxing/` para la musica de Box. El frontend reproduce `/assets/audio/boxing/boxing.mp3` durante todo el nivel de Box y no reinicia la musica al cambiar de modulo/combo.
 - Se creo `assets/audio/celebration/` para aplausos/ovacion. El frontend reproduce `/assets/audio/celebration/celebration.mp3` una vez cuando aparece la pantalla final de resultados de Box, Yoga o Aerobico.
+- Se creo `assets/audio/menu/` para la musica del menu. El frontend espera `/assets/audio/menu/menu.mp3`, lo reproduce en loop en el menu, lo pausa durante los juegos y lo vuelve a usar despues de `celebration.mp3` en resultados sin reiniciarlo al volver al menu.
+- Se ajustaron colores visuales del frontend: Box usa verde neon en HUD, resultados, resumen y contador de transicion; Yoga usa rosa neon en HUD, resultados, resumen, transicion y adornos del canvas, manteniendo el cambio de color del skeleton cuando la postura esta correcta.
+- Se quito el porcentaje duplicado del lado izquierdo del HUD de Box; se mantiene solo la precision del lado derecho y la barra inferior de progreso.
+- Se ajusto el menu principal para que las disciplinas usen colores por nivel: Box verde neon, Yoga rosa neon y Aerobico amarillo neon; tambien se aumento contraste, tamano y brillo de los textos descriptivos debajo de cada nombre.
+- Se ajusto el texto blanco principal del menu para que use solo brillo directo tipo neon, sin recuadro ni luz de fondo de color.
 - Se mantiene el modo escritorio con `python main.py`.
 - Se agrego esta guia y la regla de mantenerla actualizada con cada cambio.

@@ -12,8 +12,10 @@ const CAPTURE_W = 640;
 const CAPTURE_H = 480;
 const PREP_SECONDS = 5;
 const AEROBICS_AUDIO_SRC = "/assets/audio/aerobics/aerobics.mp3";
+const AEROBICS_COUNTDOWN_AUDIO_SRC = "/assets/audio/aerobics/aerobics-countdown.mp3";
 const BOXING_AUDIO_SRC = "/assets/audio/boxing/boxing.mp3";
 const CELEBRATION_AUDIO_SRC = "/assets/audio/celebration/celebration.mp3";
+const MENU_AUDIO_SRC = "/assets/audio/menu/menu.mp3";
 const YOGA_AUDIO_SRC = "/assets/audio/yoga/yoga.mp3";
 const AEROBICS_WAVE_BARS = 64;
 const AEROBICS_WAVE_PATTERN = [0.34, 0.62, 0.86, 1, 0.82, 0.42, 0.28, 0.7, 0.92, 0.76, 0.36, 0.52];
@@ -31,14 +33,17 @@ export default function App() {
   const { videoRef, streamReady, error } = useCamera();
   const trainerVideoRef = useRef<HTMLVideoElement | null>(null);
   const aerobicsAudioRef = useRef<HTMLAudioElement | null>(null);
+  const aerobicsCountdownAudioRef = useRef<HTMLAudioElement | null>(null);
   const boxingAudioRef = useRef<HTMLAudioElement | null>(null);
   const celebrationAudioRef = useRef<HTMLAudioElement | null>(null);
+  const menuAudioRef = useRef<HTMLAudioElement | null>(null);
   const yogaAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastCelebrationKeyRef = useRef<string | null>(null);
   const { connected, gameState, sendFrame, sendCommand, selectGame } = useGameSocket();
   const [lastCommand, setLastCommand] = useState<ClientCommand | null>(null);
   const [prep, setPrep] = useState<{ key: string; remaining: number; active: boolean } | null>(null);
   const [boxingResult, setBoxingResult] = useState<BoxingModuleResult | null>(null);
+  const [celebrationEnded, setCelebrationEnded] = useState(false);
   const [yogaPoseResult, setYogaPoseResult] = useState<YogaPoseResult | null>(null);
   const [aerobicsAudio, setAerobicsAudio] = useState({ current: 0, duration: 0 });
   const preparedKeyRef = useRef<string | null>(null);
@@ -64,6 +69,8 @@ export default function App() {
   );
   const isBoxingSummary = Boolean(hasBoxingSummary && !boxingResult && !pendingBoxingResult);
   const isYogaSummary = Boolean(hasYogaSummary && !yogaPoseResult && !pendingYogaPoseResult);
+  const isMenu = gameState?.state === "menu";
+  const isSummary = isBoxingSummary || isYogaSummary || isAerobicsSummary;
   const isPreparing = Boolean(prep?.active && isPlaying);
   const isPausedOverlay = isPreparing || isShowingBoxingResult || pendingBoxingResult || isBoxingSummary || Boolean(yogaPoseResult) || pendingYogaPoseResult || isYogaSummary || isAerobicsSummary;
 
@@ -110,6 +117,20 @@ export default function App() {
   }, [connected, isPausedOverlay, sendFrame, streamReady, videoRef]);
 
   useEffect(() => {
+    const audio = menuAudioRef.current;
+    if (!audio) {
+      return;
+    }
+
+    const shouldPlay = isMenu || (isSummary && celebrationEnded);
+    if (shouldPlay) {
+      void audio.play().catch(() => undefined);
+    } else {
+      audio.pause();
+    }
+  }, [celebrationEnded, isMenu, isSummary]);
+
+  useEffect(() => {
     const audio = aerobicsAudioRef.current;
     if (!audio) {
       return;
@@ -132,6 +153,27 @@ export default function App() {
       audio.pause();
     }
   }, [gameState?.video, isAerobics, isPausedOverlay, isPlaying]);
+
+  useEffect(() => {
+    const audio = aerobicsCountdownAudioRef.current;
+    if (!audio) {
+      return;
+    }
+
+    if (!isAerobics || !prep?.active) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+
+    audio.currentTime = 0;
+    void audio.play().catch(() => undefined);
+
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [isAerobics, prep?.active, prep?.key]);
 
   useEffect(() => {
     const audio = boxingAudioRef.current;
@@ -187,6 +229,7 @@ export default function App() {
     }
     if (!summaryKey) {
       lastCelebrationKeyRef.current = null;
+      setCelebrationEnded(false);
       audio.pause();
       audio.currentTime = 0;
       return;
@@ -195,8 +238,9 @@ export default function App() {
       return;
     }
     lastCelebrationKeyRef.current = summaryKey;
+    setCelebrationEnded(false);
     audio.currentTime = 0;
-    void audio.play().catch(() => undefined);
+    void audio.play().catch(() => setCelebrationEnded(true));
   }, [isAerobicsSummary, isBoxingSummary, isYogaSummary]);
 
   useEffect(() => {
@@ -320,8 +364,10 @@ export default function App() {
   return (
     <main className={`appShell ${isPlaying ? "playMode" : "menuMode"} ${isBoxing ? "boxingMode" : ""} ${isYoga ? "yogaMode" : ""} ${isAerobics ? "aerobicsMode" : ""}`}>
       <audio ref={aerobicsAudioRef} src={AEROBICS_AUDIO_SRC} preload="auto" />
+      <audio ref={aerobicsCountdownAudioRef} src={AEROBICS_COUNTDOWN_AUDIO_SRC} preload="auto" />
       <audio ref={boxingAudioRef} src={BOXING_AUDIO_SRC} preload="auto" loop />
-      <audio ref={celebrationAudioRef} src={CELEBRATION_AUDIO_SRC} preload="auto" />
+      <audio ref={celebrationAudioRef} src={CELEBRATION_AUDIO_SRC} preload="auto" onEnded={() => setCelebrationEnded(true)} />
+      <audio ref={menuAudioRef} src={MENU_AUDIO_SRC} preload="auto" loop />
       <audio ref={yogaAudioRef} src={YOGA_AUDIO_SRC} preload="auto" loop />
       <section className="trainerPane">
         <TrainerVideo
@@ -366,10 +412,6 @@ export default function App() {
 
         {isBoxing && gameState?.module && (
           <div className="boxingHud">
-            <div className="boxingHudLeft">
-              <strong>{gameState.boxing?.percent ?? 0}%</strong>
-              <span>/ 100%</span>
-            </div>
             <div className="boxingHudCenter">
               <b>x{gameState.boxing?.combo ?? 0}</b>
               <span>COMBO</span>
