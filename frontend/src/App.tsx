@@ -46,6 +46,7 @@ export default function App() {
   const [celebrationEnded, setCelebrationEnded] = useState(false);
   const [yogaPoseResult, setYogaPoseResult] = useState<YogaPoseResult | null>(null);
   const [aerobicsAudio, setAerobicsAudio] = useState({ current: 0, duration: 0 });
+  const [cameraFps, setCameraFps] = useState(0);
   const preparedKeyRef = useRef<string | null>(null);
   const lastBoxingResultRef = useRef<string | null>(null);
   const lastYogaPoseResultRef = useRef<string | null>(null);
@@ -81,6 +82,57 @@ export default function App() {
     },
     [sendCommand],
   );
+
+  useEffect(() => {
+    if (!streamReady) {
+      setCameraFps(0);
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video) {
+      setCameraFps(0);
+      return;
+    }
+
+    let stopped = false;
+    let rafId = 0;
+    let lastTime = performance.now();
+    let lastFrames = video.getVideoPlaybackQuality?.().totalVideoFrames ?? 0;
+    let fallbackFrames = 0;
+
+    const updateFromQuality = () => {
+      if (stopped) {
+        return;
+      }
+      const now = performance.now();
+      const quality = video.getVideoPlaybackQuality?.();
+      if (quality) {
+        const frameDelta = quality.totalVideoFrames - lastFrames;
+        const timeDelta = now - lastTime;
+        if (timeDelta >= 500) {
+          setCameraFps(Math.max(0, Math.round((frameDelta * 1000) / timeDelta)));
+          lastFrames = quality.totalVideoFrames;
+          lastTime = now;
+        }
+      } else {
+        fallbackFrames += 1;
+        const timeDelta = now - lastTime;
+        if (timeDelta >= 500) {
+          setCameraFps(Math.max(0, Math.round((fallbackFrames * 1000) / timeDelta)));
+          fallbackFrames = 0;
+          lastTime = now;
+        }
+      }
+      rafId = requestAnimationFrame(updateFromQuality);
+    };
+
+    rafId = requestAnimationFrame(updateFromQuality);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [streamReady, videoRef]);
 
   useEffect(() => {
     if (!streamReady || !connected) {
@@ -363,6 +415,7 @@ export default function App() {
 
   return (
     <main className={`appShell ${isPlaying ? "playMode" : "menuMode"} ${isBoxing ? "boxingMode" : ""} ${isYoga ? "yogaMode" : ""} ${isAerobics ? "aerobicsMode" : ""}`}>
+      <div className="cameraFpsBadge">CAM {cameraFps || "--"} FPS</div>
       <audio ref={aerobicsAudioRef} src={AEROBICS_AUDIO_SRC} preload="auto" />
       <audio ref={aerobicsCountdownAudioRef} src={AEROBICS_COUNTDOWN_AUDIO_SRC} preload="auto" />
       <audio ref={boxingAudioRef} src={BOXING_AUDIO_SRC} preload="auto" loop />

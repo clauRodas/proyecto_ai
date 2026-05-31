@@ -33,6 +33,31 @@ button:disabled {
   padding: 16px;
 }
 
+.cameraFpsBadge {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 3px 8px;
+  border: 1px solid rgba(244, 247, 251, 0.16);
+  background: rgba(3, 5, 10, 0.62);
+  color: rgba(244, 247, 251, 0.72);
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 8px rgba(244, 247, 251, 0.28);
+}
+
+.appShell.menuMode .cameraFpsBadge {
+  top: auto;
+  left: auto;
+  right: clamp(24px, 3vw, 48px);
+  bottom: 18px;
+}
+
 .appShell.playMode {
   width: 100vw;
   height: 100vh;
@@ -150,7 +175,8 @@ button:disabled {
 .appShell.boxingMode .trainerVideo,
 .appShell.yogaMode .trainerVideo,
 .appShell.aerobicsMode .trainerVideo {
-  object-fit: cover;
+  object-fit: contain;
+  background: #000;
 }
 
 .appShell.boxingMode .topBar,

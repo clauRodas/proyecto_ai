@@ -1,9 +1,21 @@
 import time
+from pathlib import Path
 from typing import Optional
 
 from games.pose_challenge import HOLD_SECS, SUCCESS_LINGER, YOGA_POSES, _check, _extract_pose_data
 
 POSE_MAX_POINTS = [10, 20, 20, 40]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _asset_url(path: str) -> str:
+    url = f"/assets/{path[len('assets/'):]}"
+    file_path = PROJECT_ROOT / path
+    try:
+        stat = file_path.stat()
+    except OSError:
+        return url
+    return f"{url}?v={int(stat.st_mtime)}-{stat.st_size}"
 
 
 class WebPoseChallenge:
@@ -258,7 +270,7 @@ class WebPoseChallenge:
         return {
             "score": self._score,
             "nextState": self._next,
-            "video": f"/assets/{pose['video'][len('assets/'):]}" ,
+            "video": _asset_url(pose["video"]),
             "module": {"index": self._idx, "total": len(YOGA_POSES), "name": pose["name"]},
             "activity": {
                 "kind": "yoga",

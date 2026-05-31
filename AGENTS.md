@@ -59,6 +59,7 @@ Carpeta: `frontend/`
 
 - Stack: Vite + React + TypeScript.
 - `frontend/src/App.tsx`: layout principal y loop de captura/envio de frames.
+  - Muestra un indicador pequeno fijo arriba con los FPS aproximados de la camara.
 - `frontend/src/hooks/useCamera.ts`: acceso a webcam con `getUserMedia`.
 - `frontend/src/hooks/useGameSocket.ts`: WebSocket con el backend.
 - `frontend/src/components/CameraCanvas.tsx`: render de camara, skeleton, targets y mensajes.
@@ -236,6 +237,9 @@ Si aparece una gran cantidad de cambios dentro de `venv/` o `node_modules/`, no 
 - Se cambio el modo de juego web a pantalla completa con dos mitades: video de entrenamiento a la izquierda y camara/canvas a la derecha, remapeando skeleton, targets y mensajes al tamano real del canvas.
 - Se ajusto Aerobicos para mostrar una sola transicion inicial por video con la misma estructura de Box/Yoga: contador, titulo motivador y preview pequeno del video, sin pantallas entre modulos internos.
 - Se cambio el escalado del canvas de camara en modo juego de `cover` a `contain` para evitar que los targets de Box y los landmarks se corten en los costados cuando la mitad de pantalla no tiene proporcion 4:3.
+- Se cambio el escalado del video guia en Box, Yoga y Aerobico de `cover` a `contain` para evitar que se recorten manos, pies o cuerpo completo; el fondo queda negro cuando hay bandas.
+- Se mantienen los videos originales de Yoga (`yoga1.mp4` a `yoga4.mp4`) en `assets/videos/yoga/`; no se normalizan a 4:3.
+- Se agrego versionado automatico a las URLs de videos de Yoga en `backend/web_pose_challenge.py` usando fecha/tamano del archivo para evitar que el navegador mantenga en cache archivos con el mismo nombre.
 - Se restauro paridad visual de Box web con `games/boxing.py`: radio de target desde la constante original, animacion de entrada del circulo, etiqueta visible despues de entrar y viraje a rojo al agotarse el tiempo, sin cambiar la deteccion de golpes.
 - Se agrego un layout visual exclusivo para Box en frontend: video de entrenamiento a la izquierda, panel derecho oscuro con skeleton neon y targets existentes, mas HUD inferior tipo arcade; no se cambio la logica de `games/boxing.py`.
 - Se conecto el HUD de Box a metricas reales del adaptador web: porcentaje inicia en 0 y sube solo con aciertos, combo se reinicia al fallar, hay evaluacion al final de cada video y resumen final con botones clickeables de menu/reintentar.
@@ -274,5 +278,6 @@ Si aparece una gran cantidad de cambios dentro de `venv/` o `node_modules/`, no 
 - Se quito el porcentaje duplicado del lado izquierdo del HUD de Box; se mantiene solo la precision del lado derecho y la barra inferior de progreso.
 - Se ajusto el menu principal para que las disciplinas usen colores por nivel: Box verde neon, Yoga rosa neon y Aerobico amarillo neon; tambien se aumento contraste, tamano y brillo de los textos descriptivos debajo de cada nombre.
 - Se ajusto el texto blanco principal del menu para que use solo brillo directo tipo neon, sin recuadro ni luz de fondo de color.
+- Se agrego un indicador pequeno fijo arriba de todo que muestra los FPS aproximados de la camara en frontend.
 - Se mantiene el modo escritorio con `python main.py`.
 - Se agrego esta guia y la regla de mantenerla actualizada con cada cambio.
